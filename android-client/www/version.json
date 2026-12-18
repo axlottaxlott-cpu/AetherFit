@@ -1,0 +1,13 @@
+{
+  "version": "2.5.0",
+  "channel": "launch-candidate",
+  "released_at": "2026-12-18T00:00:00Z",
+  "bundle_url": "./aetherfit-2.5.0.zip",
+  "sha256": "2ea6e7ea6df400c31cdb3b153c70dc18a04e7d0b14b16e342d9532938ced65bc",
+  "notes": [
+    "Unified PWA manifest, versioned service worker, and icons",
+    "Wired erase_my_health_data() RPC and JWT-verified delete-account Edge Function",
+    "Added DPDP-compliant consent toggle, two-lock vault onboarding, and deletion receipt flow",
+    "Configured strict CSP, HSTS, and frame/content security headers"
+  ]
+}
