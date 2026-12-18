@@ -102,6 +102,7 @@ input[type=text]:focus{border-color:var(--cyan)}
     <div><b>AETHERFIT</b><small>INTELLIGENCE · v2.5.0</small></div>
   </div>
   <nav class="tabs">
+    <button class="tab" onclick="showTab('cockpit', this)">Daily Cockpit</button>
     <button class="tab active" onclick="showTab('onboarding', this)">Two-Lock Onboarding</button>
     <button class="tab" onclick="showTab('account', this)">Account & DPDP</button>
     <button class="tab" onclick="showTab('legal', this)">Legal & Consent</button>
@@ -110,6 +111,22 @@ input[type=text]:focus{border-color:var(--cyan)}
 </header>
 
 <main class="wrap">
+  <!-- 0. Daily Cockpit -->
+  <section id="tab-cockpit" class="view">
+    <div class="hero">
+      <span class="badge ok">Offline-first daily dashboard</span>
+      <h1>Daily Readiness Cockpit</h1>
+      <p>Track the small signals that make training sustainable. Everything here stays on this device until you explicitly export it.</p>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>Hydration</h3><p><strong id="waterCount">0</strong> / 8 glasses</p><div class="row"><button class="btn primary" onclick="addWater()">+ Add glass</button><button class="btn" onclick="resetWater()">Reset</button></div></div>
+      <div class="card"><h3>Readiness</h3><p>How do you feel today?</p><div class="row"><button class="btn" onclick="setReadiness('Low')">Low</button><button class="btn" onclick="setReadiness('Ready')">Ready</button><button class="btn primary" onclick="setReadiness('Strong')">Strong</button></div><p id="readinessValue" class="badge">Not recorded</p></div>
+      <div class="card"><h3>Workout quick-log</h3><input type="text" id="workoutName" placeholder="e.g. Upper body · 35 min"><div class="row"><button class="btn primary" onclick="logWorkout()">Log workout</button></div><p id="workoutSummary">0 workouts logged today</p></div>
+      <div class="card"><h3>Privacy status</h3><p><span class="badge ok">Local by default</span></p><p class="muted">Daily entries use local storage and can be exported with your vault.</p></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Today’s progress</h3><div class="progress"><div id="progressBar" style="width:0%"></div></div><p id="progressText">Complete hydration and readiness to build your daily signal.</p></div>
+  </section>
+
   <!-- 1. Two-Lock Onboarding -->
   <section id="tab-onboarding" class="view active">
     <div class="hero">
@@ -226,6 +243,23 @@ input[type=text]:focus{border-color:var(--cyan)}
 <script>
 let pendingAction = null;
 let consentGranted = true;
+const dayKey = new Date().toISOString().slice(0,10);
+let daily = JSON.parse(localStorage.getItem('aetherfit_daily_' + dayKey) || '{"water":0,"readiness":"","workouts":[]}');
+
+function renderDaily(){
+  const water = Math.min(8, daily.water || 0);
+  document.getElementById('waterCount').textContent = water;
+  document.getElementById('readinessValue').textContent = daily.readiness || 'Not recorded';
+  document.getElementById('workoutSummary').textContent = (daily.workouts || []).length + ' workouts logged today';
+  const score = Math.round(((water / 8) + (daily.readiness ? 1 : 0) + ((daily.workouts || []).length ? 1 : 0)) * 33.3);
+  document.getElementById('progressBar').style.width = Math.min(100, score) + '%';
+  document.getElementById('progressText').textContent = Math.min(100, score) + '% daily signal complete';
+}
+function saveDaily(){ localStorage.setItem('aetherfit_daily_' + dayKey, JSON.stringify(daily)); renderDaily(); }
+function addWater(){ daily.water = Math.min(8, (daily.water || 0) + 1); saveDaily(); }
+function resetWater(){ daily.water = 0; saveDaily(); }
+function setReadiness(value){ daily.readiness = value; saveDaily(); }
+function logWorkout(){ const input = document.getElementById('workoutName'); if(!input.value.trim()) return; daily.workouts.push({name: input.value.trim(), at: new Date().toISOString()}); input.value=''; saveDaily(); }
 
 function showTab(id, el){
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -327,6 +361,7 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+window.addEventListener('DOMContentLoaded', renderDaily);
 </script>
 </body>
 </html>
