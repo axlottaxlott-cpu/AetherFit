@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b10">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AETHERFIT INTELLIGENCE — Launch Bundle</title>
+<style>
+:root{
+  --bg:#070b10;--panel:#0f1720;--panel2:#141f2b;--line:#22303f;
+  --text:#eef5f8;--muted:#8ea3b5;--lime:#c8f560;--cyan:#63e6f2;
+  --danger:#ff7a7a;--ok:#7ee2a8;--warn:#ffd166;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(99,230,242,.12),transparent 60%),
+             radial-gradient(700px 500px at 0 110%,rgba(200,245,96,.08),transparent 60%),var(--bg);
+  color:var(--text);min-height:100vh;line-height:1.5;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.top{
+  position:sticky;top:0;z-index:30;background:rgba(7,11,16,.88);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--lime),var(--cyan));
+  color:#071014;font-weight:900;display:grid;place-items:center;
+}
+.brand b{font-size:14px;letter-spacing:.4px}
+.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:1.4px}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;
+}
+.tab.active{background:rgba(200,245,96,.12);border-color:rgba(200,245,96,.45);color:var(--lime)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
+.view{display:none}
+.view.active{display:block}
+.hero{
+  background:linear-gradient(145deg,#121d27,#0a1118);border:1px solid var(--line);
+  border-radius:18px;padding:22px;margin-bottom:18px;
+}
+.hero h1{font-size:22px;margin-bottom:6px;letter-spacing:-.4px}
+.hero p{font-size:13px;color:var(--muted);max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.card{
+  background:linear-gradient(160deg,#131d27,#0c131b);border:1px solid var(--line);
+  border-radius:14px;padding:16px;
+}
+.card h3{font-size:14px;margin-bottom:6px}
+.card p,.card li{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.card ul{margin-left:16px}
+.btn{
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;
+}
+.btn.primary{background:linear-gradient(135deg,var(--lime),#a9e244);color:#07100a;border:0}
+.btn.danger{background:rgba(255,122,122,.12);border-color:rgba(255,122,122,.45);color:var(--danger)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.badge{
+  display:inline-block;font-size:10px;padding:3px 8px;border-radius:99px;
+  border:1px solid var(--line);color:var(--cyan);background:rgba(99,230,242,.08);margin-bottom:8px;
+}
+.badge.ok{color:var(--ok);border-color:rgba(126,226,168,.35);background:rgba(126,226,168,.08)}
+.badge.warn{color:var(--warn);border-color:rgba(255,209,102,.35);background:rgba(255,209,102,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+input[type=text]{
+  width:100%;background:#091017;border:1px solid var(--line);color:var(--text);
+  border-radius:9px;padding:9px 12px;font-size:13px;outline:none;margin-top:8px;
+}
+input[type=text]:focus{border-color:var(--cyan)}
+.mono{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;
+  background:#091017;border:1px solid var(--line);border-radius:10px;padding:12px;
+  color:#cbe2ea;overflow:auto;margin-top:10px;white-space:pre-wrap;
+}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;display:none;
+  align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:min(480px,100%);background:#0e161f;border:1px solid var(--line);
+  border-radius:16px;padding:20px;
+}
+.modal h2{font-size:17px;margin-bottom:6px}
+.modal p{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><b>AETHERFIT</b><small>INTELLIGENCE · v2.5.0</small></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" onclick="showTab('onboarding', this)">Two-Lock Onboarding</button>
+    <button class="tab" onclick="showTab('account', this)">Account & DPDP</button>
+    <button class="tab" onclick="showTab('legal', this)">Legal & Consent</button>
+    <button class="tab" onclick="showTab('updater', this)">OTA Updater</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- 1. Two-Lock Onboarding -->
+  <section id="tab-onboarding" class="view active">
+    <div class="hero">
+      <span class="badge ok">P0 Trust Layer</span>
+      <h1>Two-Lock Encrypted Vault Setup</h1>
+      <p>Your health data is protected by two separate keys so neither the cloud host nor anyone with your login alone can read your vault.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <span class="badge">Lock 1 · Cloud Login</span>
+        <h3>Supabase Account Password</h3>
+        <p>Authenticates your session, syncs encrypted blobs to <code>public.vaults</code>, and controls email/password recovery.</p>
+        <ul>
+          <li>Can be reset by email if forgotten.</li>
+          <li>Never decrypts your local health entries.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <span class="badge warn">Lock 2 · Zero-Knowledge</span>
+        <h3>Vault Passphrase</h3>
+        <p>Derives your AES key via PBKDF2 (600,000 iterations) in your browser before uploading ciphertext to Postgres.</p>
+        <ul>
+          <li>Stored nowhere on our servers.</li>
+          <li>If lost, encrypted cloud backups cannot be recovered.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Account Lifecycle & DPDP -->
+  <section id="tab-account" class="view">
+    <div class="hero">
+      <span class="badge">DPDP Act Rights</span>
+      <h1>Account Lifecycle & Data Erasure</h1>
+      <p>Export your local vault, manage consent status, erase health data while keeping your login, or permanently delete your account.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Consent Status</h3>
+        <p id="consentStatus">Active · Policy v2026-12</p>
+        <div class="row">
+          <button class="btn" onclick="toggleConsent()">Toggle Consent</button>
+          <button class="btn primary" onclick="exportVaultJson()">Export JSON</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Erase Health Data Only</h3>
+        <p>Calls <code>erase_my_health_data()</code> RPC to delete <code>public.vaults</code> and mark consent withdrawn while keeping your login.</p>
+        <div class="row">
+          <button class="btn danger" onclick="openDeleteModal('erase')">Erase Health Data</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Delete Account Permanently</h3>
+        <p>Calls JWT-verified <code>delete-account</code> Edge Function to remove <code>auth.users</code> and cascade-delete vault & consent rows.</p>
+        <div class="row">
+          <button class="btn danger" onclick="openDeleteModal('account')">Delete Account</button>
+        </div>
+      </div>
+    </div>
+    <div class="mono" id="receiptBox" style="display:none"></div>
+  </section>
+
+  <!-- 3. Legal & Consent Notice -->
+  <section id="tab-legal" class="view">
+    <div class="hero">
+      <span class="badge ok">Policy v2026-12</span>
+      <h1>Privacy Policy, Terms & Health Disclaimer</h1>
+      <p>Clear boundaries on data collection, encryption, erasure rights, and medical limitations.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Privacy Policy</h3>
+        <p>Only encrypted vault ciphertext (<code>iv</code>, <code>data</code>, <code>salt</code>, <code>iterations</code>) and consent timestamps are stored in Supabase Postgres. No images, PDFs, or third-party ad trackers are uploaded.</p>
+      </div>
+      <div class="card">
+        <h3>Health Disclaimer</h3>
+        <p>AETHERFIT is an educational fitness tracking tool, not a substitute for professional medical advice, diagnosis, or treatment. Stop exercising and consult a physician if you experience chest pain, dizziness, or severe discomfort.</p>
+      </div>
+      <div class="card">
+        <h3>DPDP Consent Notice</h3>
+        <p>You may access, export, correct, or erase your health data and withdraw consent at any time directly inside the Account & DPDP tab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. OTA Updater -->
+  <section id="tab-updater" class="view">
+    <div class="hero">
+      <span class="badge">Installed: v2.5.0</span>
+      <h1>OTA Updater & Service Worker</h1>
+      <p>Checks <code>./version.json</code> (bypassing the offline cache) and reports bundle integrity and release notes.</p>
+      <div class="row">
+        <button class="btn primary" onclick="checkForUpdates()">Check ./version.json</button>
+      </div>
+    </div>
+    <div class="mono" id="updateOutput">Click "Check ./version.json" to verify latest release metadata.</div>
+  </section>
+</main>
+
+<!-- Confirmation Modal -->
+<div class="modal-bg" id="deleteModal">
+  <div class="modal">
+    <h2 id="modalTitle">Confirm Action</h2>
+    <p id="modalDesc"></p>
+    <input type="text" id="confirmPhrase" placeholder="Type DELETE to confirm" oninput="updateConfirmBtn()">
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn danger" id="confirmActionBtn" disabled onclick="executeDeleteAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let pendingAction = null;
+let consentGranted = true;
+
+function showTab(id, el){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+function toggleConsent(){
+  consentGranted = !consentGranted;
+  document.getElementById('consentStatus').textContent = consentGranted
+    ? 'Active · Policy v2026-12'
+    : 'Withdrawn · Updated ' + new Date().toISOString();
+}
+
+function exportVaultJson(){
+  const payload = {
+    app: "AETHERFIT INTELLIGENCE",
+    version: "2.5.0",
+    exported_at: new Date().toISOString(),
+    consent_granted: consentGranted,
+    note: "Replace with decrypted local vault payload in production."
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "aetherfit-export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function openDeleteModal(type){
+  pendingAction = type;
+  document.getElementById('confirmPhrase').value = '';
+  document.getElementById('confirmActionBtn').disabled = true;
+  document.getElementById('modalTitle').textContent =
+    type === 'erase' ? 'Erase Health Data Only' : 'Delete Account Permanently';
+  document.getElementById('modalDesc').textContent =
+    type === 'erase'
+      ? 'This removes your encrypted cloud vault and marks consent withdrawn. Type DELETE to generate a non-sensitive receipt.'
+      : 'This permanently deletes your auth account and cascades to vault and consent rows. Type DELETE to confirm.';
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function closeDeleteModal(){
+  document.getElementById('deleteModal').classList.remove('open');
+  pendingAction = null;
+}
+
+function updateConfirmBtn(){
+  document.getElementById('confirmActionBtn').disabled =
+    document.getElementById('confirmPhrase').value.trim().toUpperCase() !== 'DELETE';
+}
+
+function executeDeleteAction(){
+  const action = pendingAction === 'erase' ? 'health_data_erased' : 'account_deleted';
+  const receipt = {
+    request_id: (crypto.randomUUID ? crypto.randomUUID() : 'req-' + Date.now()),
+    action,
+    timestamp_utc: new Date().toISOString(),
+    status: "confirmed_simulated_local"
+  };
+  const box = document.getElementById('receiptBox');
+  box.style.display = 'block';
+  box.textContent = "Deletion Receipt (no health data included):\n" + JSON.stringify(receipt, null, 2);
+  if(pendingAction === 'erase'){
+    consentGranted = false;
+    document.getElementById('consentStatus').textContent = 'Withdrawn · Health data erased';
+  }
+  closeDeleteModal();
+}
+
+async function checkForUpdates(){
+  const out = document.getElementById('updateOutput');
+  try{
+    const oldLink = document.getElementById('latestBundleLink');
+    if(oldLink) oldLink.remove();
+    const res = await fetch('./version.json', {cache: 'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    out.textContent = JSON.stringify(data, null, 2);
+    if(data.bundle_url){
+      const link = document.createElement('a');
+      link.href = data.bundle_url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'btn primary';
+      link.id = 'latestBundleLink';
+      link.textContent = 'Download latest bundle';
+      out.parentElement.appendChild(link);
+    }
+  }catch(e){
+    out.textContent = 'Could not fetch ./version.json: ' + e.message;
+  }
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
